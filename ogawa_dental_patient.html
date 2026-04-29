@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>おがわ歯科医院 ウェブ予約</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@400;700&display=swap');
+  :root {
+    --blue-dark:#1a4a7a; --blue-main:#2563a8; --blue-mid:#3b7dd8; --blue-light:#dbeafe;
+    --blue-pale:#eff6ff; --accent:#0ea5e9; --success:#059669; --warning:#d97706;
+    --danger:#dc2626; --gray-900:#111827; --gray-700:#374151; --gray-500:#6b7280;
+    --gray-300:#d1d5db; --gray-100:#f3f4f6; --white:#ffffff;
+    --font-base:18px; --radius:12px; --radius-lg:20px;
+    --shadow:0 4px 20px rgba(37,99,168,0.12); --shadow-lg:0 8px 40px rgba(37,99,168,0.18);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Noto Sans JP',sans-serif; font-size:var(--font-base); background:var(--blue-pale); color:var(--gray-900); min-height:100vh; }
+  .site-header { background:linear-gradient(135deg,var(--blue-dark) 0%,var(--blue-main) 100%); color:white; padding:18px 20px; text-align:center; box-shadow:0 4px 16px rgba(26,74,122,0.3); position:sticky; top:0; z-index:100; }
+  .site-header h1 { font-family:'Noto Serif JP',serif; font-size:1.5rem; font-weight:700; letter-spacing:0.05em; }
+  .site-header p { font-size:0.82rem; opacity:0.85; margin-top:3px; }
+  .header-nav { display:flex; justify-content:center; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .nav-btn { background:rgba(255,255,255,0.15); border:1.5px solid rgba(255,255,255,0.35); color:white; padding:6px 18px; border-radius:30px; font-size:0.85rem; cursor:pointer; transition:all 0.2s; font-family:inherit; text-decoration:none; display:inline-flex; align-items:center; }
+  .nav-btn:hover, .nav-btn.active { background:white; color:var(--blue-main); border-color:white; }
+  .nav-btn-admin { font-size:0.78rem; opacity:0.75; }
+  .nav-btn-admin:hover { opacity:1; }
+  .page { display:none; max-width:680px; margin:0 auto; padding:24px 16px 60px; }
+  .page.active { display:block; }
+  .card { background:white; border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:28px 24px; margin-bottom:20px; }
+  .card-title { font-size:1.1rem; font-weight:700; color:var(--blue-dark); border-left:4px solid var(--blue-mid); padding-left:12px; margin-bottom:20px; }
+  label { display:block; font-weight:700; font-size:0.95rem; color:var(--gray-700); margin-bottom:6px; margin-top:16px; }
+  label:first-child { margin-top:0; }
+  label .required { color:var(--danger); font-size:0.8rem; margin-left:4px; }
+  label .optional { color:var(--gray-500); font-size:0.8rem; font-weight:400; margin-left:4px; }
+  input[type="text"],input[type="email"],input[type="date"],input[type="password"],select,textarea {
+    width:100%; padding:14px 16px; border:2px solid var(--gray-300); border-radius:var(--radius);
+    font-size:1rem; font-family:inherit; color:var(--gray-900); background:white;
+    transition:border-color 0.2s,box-shadow 0.2s; -webkit-appearance:none; appearance:none;
+  }
+  input:focus,select:focus,textarea:focus { outline:none; border-color:var(--blue-mid); box-shadow:0 0 0 4px rgba(59,125,216,0.15); }
+  select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath fill='%236b7280' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:44px; }
+  .radio-group,.check-group { display:flex; flex-direction:column; gap:10px; margin-top:4px; }
+  .radio-item,.check-item { display:flex; align-items:center; gap:12px; background:var(--gray-100); border-radius:var(--radius); padding:14px 16px; cursor:pointer; transition:background 0.15s; border:2px solid transparent; }
+  .radio-item:hover,.check-item:hover { background:var(--blue-light); }
+  .radio-item input,.check-item input { width:22px; height:22px; cursor:pointer; flex-shrink:0; accent-color:var(--blue-main); }
+  .radio-item span,.check-item span { font-size:1rem; }
+  .radio-item.selected,.check-item.checked { background:var(--blue-light); border-color:var(--blue-mid); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:16px 28px; border-radius:var(--radius); font-size:1rem; font-weight:700; font-family:inherit; cursor:pointer; border:none; transition:all 0.2s; width:100%; text-align:center; }
+  .btn-primary { background:linear-gradient(135deg,var(--blue-main),var(--blue-mid)); color:white; box-shadow:0 4px 14px rgba(37,99,168,0.35); }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(37,99,168,0.45); }
+  .btn-primary:active { transform:translateY(0); }
+  .btn-secondary { background:white; color:var(--blue-main); border:2px solid var(--blue-mid); }
+  .btn-secondary:hover { background:var(--blue-light); }
+  .btn-danger { background:white; color:var(--danger); border:2px solid var(--danger); }
+  .btn-danger:hover { background:#fef2f2; }
+  .btn-sm { padding:10px 18px; font-size:0.9rem; width:auto; }
+  .btn-group { display:flex; gap:10px; margin-top:8px; }
+  .btn-group .btn { flex:1; }
+  .notice { border-radius:var(--radius); padding:16px 18px; font-size:0.92rem; line-height:1.7; margin-bottom:16px; }
+  .notice-info { background:var(--blue-light); border-left:4px solid var(--blue-mid); color:var(--blue-dark); }
+  .notice-success { background:#d1fae5; border-left:4px solid var(--success); color:#065f46; }
+  .notice-warning { background:#fef3c7; border-left:4px solid var(--warning); color:#92400e; }
+  .notice-danger { background:#fee2e2; border-left:4px solid var(--danger); color:#991b1b; }
+  .policy-box { border:2px solid var(--gray-300); border-radius:var(--radius); padding:16px; height:180px; overflow-y:auto; font-size:0.88rem; line-height:1.8; color:var(--gray-700); background:var(--gray-100); margin-bottom:12px; white-space:pre-line; }
+  .steps { display:flex; align-items:center; margin-bottom:24px; overflow:hidden; border-radius:var(--radius); background:var(--gray-100); }
+  .step { flex:1; text-align:center; padding:12px 6px; font-size:0.78rem; font-weight:700; color:var(--gray-500); }
+  .step.active { color:white; background:var(--blue-main); }
+  .step.done { color:var(--blue-main); background:var(--blue-light); }
+  .step-num { display:block; font-size:1rem; margin-bottom:2px; }
+  .calendar-wrap { overflow-x:auto; }
+  .calendar { width:100%; border-collapse:collapse; font-size:0.95rem; min-width:300px; }
+  .calendar th { background:var(--blue-main); color:white; padding:10px 4px; text-align:center; font-weight:700; }
+  .calendar td { border:1px solid var(--gray-300); padding:8px 4px; text-align:center; vertical-align:top; min-width:40px; height:52px; font-size:1rem; }
+  .calendar .day-num { font-weight:700; }
+  .calendar .day-available { cursor:pointer; background:white; transition:background 0.15s; }
+  .calendar .day-available:hover { background:var(--blue-light); }
+  .calendar .day-available.selected { background:var(--blue-main); color:white; border-radius:6px; }
+  .calendar .day-closed { background:var(--gray-100); color:var(--gray-400); }
+  .cal-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .cal-nav button { background:white; border:2px solid var(--blue-mid); color:var(--blue-main); padding:10px 18px; border-radius:var(--radius); font-size:1.1rem; cursor:pointer; font-weight:700; transition:all 0.15s; }
+  .cal-nav button:hover { background:var(--blue-light); }
+  .cal-title { font-size:1.1rem; font-weight:700; color:var(--blue-dark); }
+  .time-slots { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .time-group-label { font-size:0.85rem; font-weight:700; color:var(--gray-500); margin:14px 0 6px; display:flex; align-items:center; gap:6px; }
+  .time-group-label::after { content:''; flex:1; height:1px; background:var(--gray-300); }
+  .time-none { color:var(--gray-400); font-size:0.88rem; padding:4px 0; }
+  .time-slot { border:2px solid var(--gray-300); border-radius:var(--radius); padding:14px 10px; text-align:center; cursor:pointer; transition:all 0.15s; background:white; font-weight:700; font-size:1rem; }
+  .time-slot:hover { border-color:var(--blue-mid); background:var(--blue-light); }
+  .time-slot.selected { border-color:var(--blue-main); background:var(--blue-main); color:white; }
+  .slot-label { font-size:0.72rem; font-weight:400; opacity:0.75; margin-top:2px; }
+  .reservation-item { border:2px solid var(--gray-300); border-radius:var(--radius); padding:16px; margin-bottom:12px; background:white; }
+  .reservation-item:hover { border-color:var(--blue-mid); }
+  .res-date { font-size:1.1rem; font-weight:700; color:var(--blue-dark); }
+  .res-detail { font-size:0.88rem; color:var(--gray-500); margin-top:4px; }
+  .res-badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:0.78rem; font-weight:700; margin-right:6px; }
+  .badge-confirmed { background:#d1fae5; color:#065f46; }
+  .badge-cancelled { background:#fee2e2; color:#991b1b; }
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center; padding:16px; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:white; border-radius:var(--radius-lg); padding:28px 24px; max-width:500px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:var(--shadow-lg); }
+  .modal-title { font-size:1.15rem; font-weight:700; color:var(--blue-dark); margin-bottom:16px; }
+  .modal-close { float:right; background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--gray-500); line-height:1; margin-top:-4px; }
+  .text-sm { font-size:0.85rem; color:var(--gray-500); margin-top:4px; }
+  .mt-4 { margin-top:16px; }
+  .hidden { display:none !important; }
+  .confirm-box { background:var(--blue-pale); border:2px solid var(--blue-light); border-radius:var(--radius); padding:20px; margin:16px 0; }
+  .confirm-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--blue-light); font-size:0.95rem; }
+  .confirm-row:last-child { border-bottom:none; }
+  .confirm-label { color:var(--gray-500); }
+  .confirm-value { font-weight:700; color:var(--blue-dark); }
+  .tag { display:inline-block; background:var(--blue-light); color:var(--blue-dark); padding:2px 10px; border-radius:20px; font-size:0.78rem; font-weight:700; }
+  .birth-picker { display:flex; flex-direction:column; gap:10px; }
+  .birth-era-row { display:flex; gap:8px; }
+  .birth-era-btn { flex:1; padding:12px 8px; border-radius:var(--radius); border:2px solid var(--gray-300); background:white; font-size:1rem; font-weight:700; font-family:inherit; cursor:pointer; color:var(--gray-700); transition:all 0.15s; text-align:center; }
+  .birth-era-btn.active { border-color:var(--blue-main); background:var(--blue-light); color:var(--blue-dark); }
+  .birth-ymd-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .birth-ymd-row select { font-size:1rem; padding:12px 10px; }
+  @media(max-width:480px) {
+    .card { padding:20px 16px; }
+    .steps { flex-wrap:nowrap; }
+    .step { font-size:0.7rem; padding:10px 4px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>🦷 おがわ歯科医院</h1>
+  <p>ウェブ予約システム</p>
+  <nav class="header-nav">
+    <button class="nav-btn active" onclick="showPage('patient')">予約する</button>
+    <button class="nav-btn" onclick="showPage('mypage')">予約確認・変更</button>
+  </nav>
+</header>
+
+<!-- PATIENT PAGE -->
+<div id="page-patient" class="page active">
+  <div class="steps">
+    <div class="step active" id="step1"><span class="step-num">①</span>ポリシー</div>
+    <div class="step" id="step2"><span class="step-num">②</span>患者情報</div>
+    <div class="step" id="step3"><span class="step-num">③</span>診療内容</div>
+    <div class="step" id="step4"><span class="step-num">④</span>日時選択</div>
+    <div class="step" id="step5"><span class="step-num">⑤</span>確認・完了</div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div id="booking-step1" class="card">
+    <div class="card-title">📋 キャンセルポリシーのご確認</div>
+    <div class="notice notice-info">予約の前に、キャンセルポリシーをよくお読みください。</div>
+    <div class="policy-box" id="policy-text"></div>
+    <div class="check-group">
+      <label class="check-item" onclick="toggleCheck(this,'policyCheck')">
+        <input type="checkbox" id="policyCheck">
+        <span>上記のキャンセルポリシーを読み、同意します</span>
+      </label>
+    </div>
+    <div class="mt-4"><button class="btn btn-primary" onclick="nextStep(1)">次へ進む →</button></div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div id="booking-step2" class="card hidden">
+    <div class="card-title">🙋 患者情報の入力</div>
+    <label>再診 / 初診 <span class="required">※必須</span></label>
+    <div class="radio-group" id="visitType">
+      <label class="radio-item" onclick="selectRadio('visitType','existing')">
+        <input type="radio" name="visitType" value="existing">
+        <span>受診したことがある</span>
+      </label>
+      <label class="radio-item" onclick="selectRadio('visitType','new')">
+        <input type="radio" name="visitType" value="new">
+        <span>初めての受診、または番号不明</span>
+      </label>
+    </div>
+    <div id="existing-fields" class="hidden">
+      <label>診察券番号 <span class="required">※必須</span></label>
+      <input type="text" id="patientId" placeholder="例：0001" maxlength="10">
+      <label>生年月日（認証用） <span class="required">※必須</span></label>
+      <div class="birth-picker" id="birthPicker-patientBirth"></div>
+      <p class="text-sm">診察券番号と生年月日で本人確認を行います</p>
+    </div>
+    <div id="new-fields" class="hidden">
+      <label>お名前 <span class="required">※必須</span></label>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="newLastName" placeholder="姓（例：山田）" style="flex:1">
+        <input type="text" id="newFirstName" placeholder="名（例：太郎）" style="flex:1">
+      </div>
+      <label>生年月日 <span class="required">※必須</span></label>
+      <div class="birth-picker" id="birthPicker-newBirthNew"></div>
+      <label>電話番号 <span class="required">※必須</span></label>
+      <input type="text" id="newPhone" placeholder="090-XXXX-XXXX">
+    </div>
+    <label>メールアドレス <span class="optional">任意</span></label>
+    <input type="email" id="emailInput" placeholder="example@email.com">
+    <p class="text-sm">📧 入力いただくと、前日15:00にリマインダーメールをお送りします</p>
+    <label class="check-item" style="margin-top:14px;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--gray-300);border-radius:var(--radius)" id="parkingCheckLabel">
+      <input type="checkbox" id="parkingCheck">
+      <span>🚗 駐車場使用を希望する</span>
+    </label>
+    <p class="text-sm" style="color:var(--gray-500);margin-top:4px">駐車場の都合上、同じ時間帯に複数のご利用はお取りできません。</p>
+    <div class="btn-group mt-4">
+      <button class="btn btn-secondary" onclick="prevStep(2)">← 戻る</button>
+      <button class="btn btn-primary" onclick="nextStep(2)">次へ進む →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div id="booking-step3" class="card hidden">
+    <div class="card-title">🦷 診療内容の選択</div>
+    <label>診療内容 <span class="required">※必須</span></label>
+    <select id="treatmentType" onchange="onTreatmentChange()">
+      <option value="">-- 選択してください --</option>
+      <optgroup label="🦷 歯科医師（チェア1）">
+        <option value="cavity">むし歯の治療</option>
+        <option value="root">根管治療</option>
+        <option value="denture">入れ歯</option>
+        <option value="other_dr">その他（歯科医師）</option>
+      </optgroup>
+      <optgroup label="👩‍⚕️ 歯科衛生士（チェア1 or 2）">
+        <option value="checkup">検診・クリーニング</option>
+        <option value="kobe">神戸市検診各種</option>
+      </optgroup>
+    </select>
+    <div id="chair-badge" class="text-sm mt-4 hidden"></div>
+    <div class="btn-group mt-4">
+      <button class="btn btn-secondary" onclick="prevStep(3)">← 戻る</button>
+      <button class="btn btn-primary" onclick="nextStep(3)">次へ進む →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div id="booking-step4" class="card hidden">
+    <div class="card-title">📅 日時の選択</div>
+    <label>診察日の選択 <span class="required">※必須</span></label>
+    <div class="cal-nav">
+      <button onclick="changeCalMonth(-1)">‹ 前月</button>
+      <span class="cal-title" id="cal-title"></span>
+      <button onclick="changeCalMonth(1)">次月 ›</button>
+    </div>
+    <div class="calendar-wrap"><table class="calendar" id="booking-calendar"></table></div>
+    <p class="text-sm mt-4">🟢 予約可能日 ／ ⬜ 休診日・満員</p>
+    <div id="time-section" class="hidden">
+      <label style="margin-top:20px">時間帯の選択 <span class="required">※必須</span></label>
+      <p class="text-sm">選択日：<strong id="selected-date-label"></strong></p>
+      <div id="parking-filter-box" class="hidden" style="margin:8px 0 10px;padding:10px 12px;border:1px solid #86efac;background:#f0fdf4;border-radius:var(--radius)">
+        <div style="font-size:0.88rem;color:#166534;font-weight:600">🚗 駐車場が使用できる時間のみ表示しています</div>
+        <label class="check-item" style="margin-top:8px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:0.85rem">
+          <input type="checkbox" id="showAllTimesCheck" onchange="onToggleShowAllTimes()">
+          <span>駐車場を使用しない場合の時間を表示する</span>
+        </label>
+      </div>
+      <div id="time-slots-grid"></div>
+    </div>
+    <div class="btn-group mt-4">
+      <button class="btn btn-secondary" onclick="prevStep(4)">← 戻る</button>
+      <button class="btn btn-primary" onclick="nextStep(4)">次へ進む →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div id="booking-step5" class="card hidden">
+    <div class="card-title" id="step5-title">✅ 予約内容の確認</div>
+    <div id="step5-confirm">
+      <div class="confirm-box" id="confirm-box"></div>
+      <div class="notice notice-warning">内容をご確認の上、「予約を確定する」ボタンを押してください。</div>
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="prevStep(5)">← 戻る</button>
+        <button class="btn btn-primary" onclick="confirmBooking()">予約を確定する ✓</button>
+      </div>
+    </div>
+    <div id="step5-complete" class="hidden">
+      <div class="notice notice-success" style="text-align:center;padding:28px">
+        <div style="font-size:3rem;margin-bottom:12px">🎉</div>
+        <div style="font-size:1.2rem;font-weight:700;margin-bottom:8px">ご予約が完了しました</div>
+        <div id="complete-message"></div>
+      </div>
+      <div class="confirm-box" id="complete-box"></div>
+
+      <!-- LINE 事前通知 設定 -->
+      <div id="line-signup-box" class="confirm-box hidden" style="background:#ecfdf5;border-color:#86efac;margin-top:20px">
+        <div style="display:flex;align-items:center;gap:8px;font-weight:700;color:#047857;font-size:1rem;margin-bottom:6px">💬 LINE 事前通知を受け取る</div>
+        <p class="text-sm" style="margin-bottom:12px">予約日の前に LINE で自動リマインドが届きます（任意設定）。</p>
+
+        <div id="line-already-registered" class="hidden">
+          <div class="notice notice-success" style="margin-bottom:0">✅ LINE 事前通知の登録が完了しています。次回以降の予約も自動でリマインドが届きます。</div>
+        </div>
+
+        <div id="line-signup-form">
+          <div style="display:flex;gap:10px;align-items:flex-start;background:white;padding:12px;border-radius:8px;border:1px solid #d1fae5;margin-bottom:10px">
+            <div style="background:#06c755;color:white;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;font-size:0.85rem">1</div>
+            <div style="flex:1">
+              <div style="font-weight:700;font-size:0.92rem;margin-bottom:6px">おがわ歯科医院 公式LINEを友だち追加</div>
+              <a id="line-friend-link" href="#" target="_blank" rel="noopener" class="btn btn-sm" style="background:#06c755;color:white;border:none;text-decoration:none;display:inline-block;padding:8px 16px">＋ 友だち追加する</a>
+              <p class="text-sm" style="margin-top:6px;color:var(--gray-500)">追加後、トーク画面で「ID」とメッセージを送信すると、ご自身のユーザーIDが返信されます。</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start;background:white;padding:12px;border-radius:8px;border:1px solid #d1fae5">
+            <div style="background:#06c755;color:white;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;font-size:0.85rem">2</div>
+            <div style="flex:1">
+              <div style="font-weight:700;font-size:0.92rem;margin-bottom:6px">届いたユーザーIDを下記に貼り付け</div>
+              <input type="text" id="line-user-id-input" placeholder="例：U1234567890abcdef..." style="font-family:monospace;font-size:0.85rem">
+              <button class="btn btn-primary btn-sm mt-2" onclick="registerLineUserId()" style="margin-top:8px">通知を登録する</button>
+            </div>
+          </div>
+          <p class="text-sm" style="margin-top:10px;color:var(--gray-500)">あとで設定する場合は、このまま「最初に戻る」を押して問題ありません。</p>
+        </div>
+      </div>
+
+      <button class="btn btn-primary mt-4" onclick="resetBooking()">最初に戻る</button>
+    </div>
+  </div>
+</div>
+
+<!-- MY PAGE -->
+<div id="page-mypage" class="page">
+  <div class="card">
+    <div class="card-title">🔍 予約の確認・変更・キャンセル</div>
+    <div id="mypage-login-form">
+      <div class="notice notice-info">診察券番号と生年月日を入力してください</div>
+      <label>診察券番号 <span class="required">※必須</span></label>
+      <input type="text" id="mp-id" placeholder="例：0001">
+      <label>生年月日 <span class="required">※必須</span></label>
+      <div class="birth-picker" id="birthPicker-mp-birth"></div>
+      <button class="btn btn-primary mt-4" onclick="myPageLogin()">予約を確認する</button>
+    </div>
+    <div id="mypage-result" class="hidden">
+      <div class="notice notice-success" id="mypage-welcome"></div>
+      <div id="mypage-reservations"></div>
+      <button class="btn btn-secondary mt-4" onclick="myPageLogout()">← 別の診察券番号で確認</button>
+    </div>
+  </div>
+</div>
+
+<!-- CANCEL MODAL -->
+<div class="modal-overlay" id="cancel-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('cancel-modal')">✕</button>
+    <div class="modal-title">🗑 予約のキャンセル</div>
+    <div id="cancel-res-info" class="confirm-box" style="margin-bottom:16px"></div>
+    <div class="notice notice-warning" style="font-size:0.88rem">キャンセルは前日17:00まで承ります。一度キャンセルすると元に戻せません。</div>
+    <div class="btn-group mt-4">
+      <button class="btn btn-secondary" onclick="closeModal('cancel-modal')">閉じる</button>
+      <button class="btn btn-danger" onclick="cancelReservation()">キャンセルする</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHANGE DATETIME MODAL -->
+<div class="modal-overlay" id="change-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('change-modal')">✕</button>
+    <div class="modal-title">📅 予約日時の変更</div>
+    <div id="change-res-info" class="confirm-box" style="margin-bottom:16px"></div>
+    <div class="notice notice-info" style="font-size:0.88rem;margin-bottom:16px">診療内容はそのままで、日時のみ変更できます。</div>
+    <div class="cal-nav">
+      <button onclick="changeModalCalMonth(-1)">‹ 前月</button>
+      <span class="cal-title" id="modal-cal-title"></span>
+      <button onclick="changeModalCalMonth(1)">次月 ›</button>
+    </div>
+    <div class="calendar-wrap" style="margin-bottom:12px">
+      <table class="calendar" id="modal-calendar"></table>
+    </div>
+    <p class="text-sm">🟢 予約可能日 ／ ⬜ 休診日・満員</p>
+    <div id="modal-time-section" class="hidden" style="margin-top:16px">
+      <label style="margin-top:0">時間帯を選択 <span class="required">※必須</span></label>
+      <p class="text-sm">選択日：<strong id="modal-selected-date-label"></strong></p>
+      <div id="modal-time-slots-grid" style="margin-top:10px"></div>
+    </div>
+    <div style="margin-top:20px">
+      <label style="margin-bottom:8px">📋 キャンセルポリシーの確認</label>
+      <div class="policy-box" id="change-policy-text"></div>
+      <div class="check-group" style="margin-top:8px">
+        <label class="check-item" id="change-policy-check-item" onclick="toggleChangeCheck(this)">
+          <input type="checkbox" id="changePolicyCheck">
+          <span>キャンセルポリシーを読み、同意して変更します</span>
+        </label>
+      </div>
+    </div>
+    <div class="btn-group mt-4">
+      <button class="btn btn-secondary" onclick="closeModal('change-modal')">閉じる</button>
+      <button class="btn btn-primary" onclick="confirmChangeBooking()">日時を変更する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== BIRTH PICKER =====
+const ERAS = [
+  { name:'令和', start:2019, offset:2018 },
+  { name:'平成', start:1989, end:2019, offset:1988 },
+  { name:'昭和', start:1926, end:1989, offset:1925 },
+];
+function eraLabelForYear(y){ const e=ERAS.find(er=>y>=er.start&&(!er.end||y<er.end)); return e?`${e.name}${y-e.offset}年（${y}年）`:`${y}年`; }
+class BirthPicker {
+  constructor(id) { this.id=id; this.year=''; this.month=''; this.day=''; this.render(); }
+  getContainer() { return document.getElementById(`birthPicker-${this.id}`); }
+  getValue() {
+    if(!this.year||!this.month||!this.day) return '';
+    return `${this.year}-${String(this.month).padStart(2,'0')}-${String(this.day).padStart(2,'0')}`;
+  }
+  svgArrow() { return "url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2720%27 height=%2720%27 viewBox=%270 0 20 20%27%3E%3Cpath fill=%27%236b7280%27 d=%27M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z%27/%3E%3C/svg%3E')"; }
+  selStyle(full) { return `-webkit-appearance:none;appearance:none;background-image:${this.svgArrow()};background-repeat:no-repeat;background-position:right ${full?'14px':'10px'} center;padding-right:${full?'44px':'36px'}`; }
+  render() {
+    const c=this.getContainer(); if(!c) return;
+    const ms=Array.from({length:12},(_,i)=>i+1), ds=Array.from({length:31},(_,i)=>i+1);
+    let html=`<div class="birth-ymd-row">`;
+    html+=`<select onchange="BP['${this.id}'].setYear(this.value)" style="${this.selStyle(false)}"><option value="">年</option>`;
+    const cur=new Date().getFullYear();
+    for(let y=cur;y>=1926;y--) html+=`<option value="${y}" ${String(this.year)===String(y)?'selected':''}>${eraLabelForYear(y)}</option>`;
+    html+=`</select>`;
+    html+=`<select onchange="BP['${this.id}'].setMonth(this.value)" style="${this.selStyle(false)}"><option value="">月</option>`;
+    ms.forEach(m=>{ html+=`<option value="${m}" ${String(this.month)===String(m)?'selected':''}>${m}月</option>`; });
+    html+=`</select><select onchange="BP['${this.id}'].setDay(this.value)" style="${this.selStyle(false)}"><option value="">日</option>`;
+    ds.forEach(d=>{ html+=`<option value="${d}" ${String(this.day)===String(d)?'selected':''}>${d}日</option>`; });
+    html+=`</select></div>`; c.innerHTML=html;
+  }
+  setYear(v){ this.year=v; this.render(); }
+  setMonth(v){ this.month=v; this.render(); }
+  setDay(v){ this.day=v; this.render(); }
+  reset(){ this.year=''; this.month=''; this.day=''; this.render(); }
+}
+const BP = {};
+
+// ===== SHARED CONSTANTS =====
+const TREATMENTS = {
+  cavity:   { label:'むし歯の治療',       chair:1,      staff:'歯科医師' },
+  root:     { label:'根管治療',           chair:1,      staff:'歯科医師' },
+  denture:  { label:'入れ歯',             chair:1,      staff:'歯科医師' },
+  other_dr: { label:'その他（歯科医師）', chair:1,      staff:'歯科医師' },
+  checkup:  { label:'検診・クリーニング', chair:'auto', staff:'歯科衛生士' },
+  kobe:     { label:'神戸市検診各種',     chair:'auto', staff:'歯科衛生士' },
+};
+const AM_TIMES = ['9:00','9:45','10:30','11:15'];
+const PM_TIMES = ['14:00','14:45','15:30','16:15','17:00'];
+const MOCK_PATIENTS = [
+  { id:'P00001', lastName:'山田', firstName:'太郎',   birth:'1960-05-15', phone:'090-1234-5678', email:'yamada@email.com' },
+  { id:'P00002', lastName:'鈴木', firstName:'花子',   birth:'1975-09-20', phone:'078-234-5678',  email:'' },
+  { id:'P00003', lastName:'田中', firstName:'次郎',   birth:'1950-03-10', phone:'090-9876-5432', email:'tanaka@email.com' },
+  { id:'P00004', lastName:'佐藤', firstName:'美智子', birth:'1985-12-01', phone:'080-1111-2222', email:'sato@email.com' },
+  { id:'P00005', lastName:'中村', firstName:'健一',   birth:'1968-07-25', phone:'078-345-6789',  email:'' },
+];
+function patientFullName(p){ return `${p.lastName||''}　${p.firstName||''}`.trim(); }
+const DEFAULT_POLICY = `キャンセルポリシー
+
+おがわ歯科医院のウェブ予約をご利用いただきありがとうございます。
+
+■ キャンセルについて
+ご予約のキャンセルは、予約日の前日17:00までにお願いいたします。
+当日のキャンセル・無断キャンセルは、他の患者様のご迷惑となりますのでご遠慮ください。
+
+■ 変更について
+予約の変更は、本システムよりいつでも承ります。
+
+■ 遅刻について
+予約時間を15分以上過ぎた場合、次の患者様のご予約状況により診療できない場合がございます。あらかじめご了承ください。
+
+■ 無断キャンセルの繰り返しについて
+無断キャンセルが続く場合は、ウェブ予約のご利用を制限させていただく場合がございます。`;
+const DEFAULT_BOOKINGS = () => [
+  { id:'B001', patientId:'P00001', date:getTodayStr(), time:'9:00',  treatment:'cavity',  chair:1, status:'confirmed', email:'yamada@email.com' },
+  { id:'B002', patientId:'P00002', date:getTodayStr(), time:'9:45',  treatment:'checkup', chair:2, status:'confirmed', email:'' },
+  { id:'B003', patientId:'P00003', date:getDateStr(1), time:'14:00', treatment:'root',    chair:1, status:'confirmed', email:'' },
+  { id:'B004', patientId:'P00001', date:getDateStr(3), time:'10:30', treatment:'checkup', chair:2, status:'confirmed', email:'yamada@email.com' },
+];
+
+// ===== SHARED STATE (localStorage) =====
+let bookings = [], blocks = [], policyText = DEFAULT_POLICY;
+function loadData() {
+  const sb=localStorage.getItem('ogawa_bookings');
+  bookings = sb ? JSON.parse(sb) : DEFAULT_BOOKINGS();
+  const sd=localStorage.getItem('ogawa_blocked');
+  const raw = sd ? JSON.parse(sd) : [];
+  blocks = raw.map(b => typeof b === 'string' ? { date: b } : b);
+  policyText = localStorage.getItem('ogawa_policy') || DEFAULT_POLICY;
+}
+function isFullDayBlocked(ds){ return blocks.some(b=>b.date===ds&&!b.time); }
+function isSlotBlocked(ds,time,chair){ return blocks.some(b=>b.date===ds&&b.time===time&&b.chair===chair); }
+const JP_HOLIDAYS = {
+  '2025-01-01':'元日','2025-01-13':'成人の日','2025-02-11':'建国記念の日','2025-02-23':'天皇誕生日','2025-02-24':'振替休日','2025-03-20':'春分の日','2025-04-29':'昭和の日','2025-05-03':'憲法記念日','2025-05-04':'みどりの日','2025-05-05':'こどもの日','2025-05-06':'振替休日','2025-07-21':'海の日','2025-08-11':'山の日','2025-09-15':'敬老の日','2025-09-23':'秋分の日','2025-10-13':'スポーツの日','2025-11-03':'文化の日','2025-11-23':'勤労感謝の日','2025-11-24':'振替休日',
+  '2026-01-01':'元日','2026-01-12':'成人の日','2026-02-11':'建国記念の日','2026-02-23':'天皇誕生日','2026-03-20':'春分の日','2026-04-29':'昭和の日','2026-05-03':'憲法記念日','2026-05-04':'みどりの日','2026-05-05':'こどもの日','2026-05-06':'振替休日','2026-07-20':'海の日','2026-08-11':'山の日','2026-09-21':'敬老の日','2026-09-22':'国民の休日','2026-09-23':'秋分の日','2026-10-12':'スポーツの日','2026-11-03':'文化の日','2026-11-23':'勤労感謝の日',
+  '2027-01-01':'元日','2027-01-11':'成人の日','2027-02-11':'建国記念の日','2027-02-23':'天皇誕生日','2027-03-21':'春分の日','2027-03-22':'振替休日','2027-04-29':'昭和の日','2027-05-03':'憲法記念日','2027-05-04':'みどりの日','2027-05-05':'こどもの日','2027-07-19':'海の日','2027-08-11':'山の日','2027-09-20':'敬老の日','2027-09-23':'秋分の日','2027-10-11':'スポーツの日','2027-11-03':'文化の日','2027-11-23':'勤労感謝の日',
+};
+const holidayClosed = localStorage.getItem('ogawa_holiday_closed')!=='false';
+function isHoliday(ds){ return holidayClosed && !!JP_HOLIDAYS[ds]; }
+const DEFAULT_POLICY_SETTINGS = { bookingWindowDays:30, cancelDeadlineDays:1, cancelDeadlineHours:0 };
+const policySettings = Object.assign({}, DEFAULT_POLICY_SETTINGS, JSON.parse(localStorage.getItem('ogawa_policy_settings')||'{}'));
+function isWithinBookingWindow(date){
+  const now=new Date(); now.setHours(0,0,0,0);
+  const limit=new Date(now); limit.setDate(limit.getDate()+policySettings.bookingWindowDays);
+  return date<=limit;
+}
+function bookingDeadline(dateStr,timeStr){
+  const [y,m,day]=dateStr.split('-').map(Number);
+  const [h,mi]=(timeStr||'9:00').split(':').map(Number);
+  const dt=new Date(y,m-1,day,h,mi||0,0,0);
+  dt.setHours(dt.getHours()-(policySettings.cancelDeadlineDays*24+policySettings.cancelDeadlineHours));
+  return dt;
+}
+function isCancellable(b){ return b.status==='confirmed' && Date.now() <= bookingDeadline(b.date,b.time).getTime(); }
+function formatDeadline(){
+  const d=policySettings.cancelDeadlineDays, h=policySettings.cancelDeadlineHours;
+  if(d&&h) return `${d}日${h}時間前`;
+  if(d) return `${d}日前`;
+  if(h) return `${h}時間前`;
+  return '直前';
+}
+function saveData() { localStorage.setItem('ogawa_bookings', JSON.stringify(bookings)); }
+
+// ===== DATE UTILS =====
+function toLocalDateStr(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function getTodayStr() { return toLocalDateStr(new Date()); }
+function getDateStr(n) { const d=new Date(); d.setDate(d.getDate()+n); return toLocalDateStr(d); }
+function formatDate(str) {
+  const [y,m,day]=str.split('-').map(Number), d=new Date(y,m-1,day);
+  return `${y}年${m}月${day}日（${'日月火水木金土'[d.getDay()]}）`;
+}
+function isClinicDay(date) { const ds=toLocalDateStr(date), dow=date.getDay(); if(isFullDayBlocked(ds)||isHoliday(ds)) return false; return dow!==0&&dow!==3; }
+function isSaturday(date) { return date.getDay()===6; }
+function getTimesForDate(str) { const [y,m,d]=str.split('-').map(Number); return isSaturday(new Date(y,m-1,d))?AM_TIMES:[...AM_TIMES,...PM_TIMES]; }
+function loadCarSettings(){ try{ const v=JSON.parse(localStorage.getItem('ogawa_car_settings')||'{}'); return {byDate: (v && typeof v.byDate==='object' && v.byDate) || {}}; }catch(_){ return {byDate:{}}; } }
+function isCarTimeAllowed(date, time){ const s=loadCarSettings(); const d=s.byDate[date]; if(!d) return false; const half=AM_TIMES.includes(time)?'am':'pm'; return d[half]===true; }
+function getStoredPatients(){ try{ return JSON.parse(localStorage.getItem('ogawa_patients')||'[]'); }catch(_){ return []; } }
+function isCarPatient(pid){ const arr=getStoredPatients(); const p=arr.find(x=>x.id===pid); return !!(p && Array.isArray(p.tags) && p.tags.includes('car')); }
+function syncCarTag(pid, on){
+  let arr; try{ arr=JSON.parse(localStorage.getItem('ogawa_patients')||'[]'); }catch(_){ arr=[]; }
+  const i=arr.findIndex(p=>p.id===pid);
+  if(i<0){
+    if(on) arr.push({id:pid, lastName:bookingState.name||'', firstName:'', birth:bookingState.birth||'', phone:'', tags:['car'], lineUserId:''});
+    else return;
+  } else {
+    const tags=Array.isArray(arr[i].tags)?arr[i].tags.slice():[];
+    const has=tags.includes('car');
+    if(on && !has) tags.push('car');
+    else if(!on && has) tags.splice(tags.indexOf('car'),1);
+    else return;
+    arr[i]={...arr[i], tags};
+  }
+  localStorage.setItem('ogawa_patients', JSON.stringify(arr));
+}
+function carNeighborTimes(time){ const all=[...AM_TIMES,...PM_TIMES]; const i=all.indexOf(time); if(i<0) return [time]; const r=[time]; if(i>0) r.push(all[i-1]); if(i<all.length-1) r.push(all[i+1]); return r; }
+function hasCarConflict(date,time){
+  const arr=getStoredPatients();
+  const carPids=new Set(arr.filter(p=>Array.isArray(p.tags)&&p.tags.includes('car')).map(p=>p.id));
+  const slots=carNeighborTimes(time);
+  return bookings.some(b=>b.status==='confirmed'&&!b.noParking&&b.date===date&&slots.includes(b.time)&&carPids.has(b.patientId));
+}
+function isSlotFull(date,time) {
+  const c1=isChairFull(date,time,1)||isSlotBlocked(date,time,1);
+  const c2=isChairFull(date,time,2)||isSlotBlocked(date,time,2);
+  return c1&&c2;
+}
+function isChairFull(date,time,chair) { return bookings.some(b=>b.date===date&&b.time===time&&b.chair===chair&&b.status==='confirmed'); }
+function assignChair(date,time,treatment) {
+  const t=TREATMENTS[treatment];
+  const c1Avail=!isChairFull(date,time,1)&&!isSlotBlocked(date,time,1);
+  const c2Avail=!isChairFull(date,time,2)&&!isSlotBlocked(date,time,2);
+  if(t.chair===1) return c1Avail?1:null;
+  if(c1Avail) return 1; if(c2Avail) return 2; return null;
+}
+function assignChairExcluding(date,time,treatment,excludeId) {
+  const t=TREATMENTS[treatment];
+  const c1Booked=bookings.some(b=>b.id!==excludeId&&b.date===date&&b.time===time&&b.chair===1&&b.status==='confirmed');
+  const c2Booked=bookings.some(b=>b.id!==excludeId&&b.date===date&&b.time===time&&b.chair===2&&b.status==='confirmed');
+  const c1=c1Booked||isSlotBlocked(date,time,1);
+  const c2=c2Booked||isSlotBlocked(date,time,2);
+  if(t.chair===1) return c1?null:1; if(!c1) return 1; if(!c2) return 2; return null;
+}
+function genBookingId() { return 'B'+String(Date.now()).slice(-6); }
+
+// ===== STATE =====
+let bookingState = { step:1, visitType:'', patientId:'', birth:'', email:'', name:'', treatment:'', date:'', time:'', chair:0 };
+let calYear, calMonth, myPagePatient=null, cancelTargetId=null;
+let changeTargetId=null, modalCalYear, modalCalMonth, modalSelectedDate='', modalSelectedTime='';
+
+// ===== NAVIGATION =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('button.nav-btn').forEach(b=>b.classList.remove('active'));
+  const idx={patient:0,mypage:1};
+  document.querySelectorAll('button.nav-btn')[idx[name]??0]?.classList.add('active');
+  document.getElementById(`page-${name}`)?.classList.add('active');
+}
+function setStep(n) {
+  for(let i=1;i<=5;i++){
+    document.getElementById(`booking-step${i}`).classList.toggle('hidden',i!==n);
+    const el=document.getElementById(`step${i}`); el.classList.remove('active','done');
+    if(i===n) el.classList.add('active'); else if(i<n) el.classList.add('done');
+  }
+  bookingState.step=n; window.scrollTo({top:0,behavior:'smooth'});
+}
+function nextStep(from) {
+  if(from===1){
+    if(!document.getElementById('policyCheck').checked){ alert('キャンセルポリシーへの同意が必要です。'); return; }
+    setStep(2);
+  } else if(from===2){
+    const vt=document.querySelector('input[name="visitType"]:checked');
+    if(!vt){ alert('再診・初診を選択してください。'); return; }
+    bookingState.visitType=vt.value;
+    if(vt.value==='existing'){
+      const pid=document.getElementById('patientId').value.trim(), birth=BP['patientBirth'].getValue();
+      if(!pid||!birth){ alert('診察券番号と生年月日を入力してください。'); return; }
+      const p=MOCK_PATIENTS.find(p=>p.id===pid&&p.birth===birth);
+      if(!p){ alert('診察券番号または生年月日が一致しません。\n（デモ：P00001 / 昭和35年5月15日）'); return; }
+      bookingState.patientId=pid; bookingState.birth=birth; bookingState.name=patientFullName(p);
+    } else {
+      const ln=document.getElementById('newLastName').value.trim(), fn=document.getElementById('newFirstName').value.trim(), ph=document.getElementById('newPhone').value.trim(), nb=BP['newBirthNew'].getValue();
+      if(!ln||!fn||!ph||!nb){ alert('姓・名・電話番号・生年月日を入力してください。'); return; }
+      bookingState.name=`${ln} ${fn}`; bookingState.patientId='（初診）';
+    }
+    bookingState.email=document.getElementById('emailInput').value.trim();
+    bookingState.useParking=!!document.getElementById('parkingCheck').checked;
+    setStep(3);
+  } else if(from===3){
+    if(!bookingState.treatment){ alert('診療内容を選択してください。'); return; }
+    setStep(4); initBookingCal();
+  } else if(from===4){
+    if(!bookingState.date){ alert('診察日を選択してください。'); return; }
+    if(!bookingState.time){ alert('時間帯を選択してください。'); return; }
+    if(bookingState.useParking){
+      if(!isCarTimeAllowed(bookingState.date, bookingState.time)){ alert('駐車場を希望される場合、この日時ではご予約いただけません。\nお手数ですが他の時間をお選びください。'); return; }
+      if(hasCarConflict(bookingState.date,bookingState.time)){ alert('同時間または前後の時間に既に駐車場使用のご予約があります。\n駐車場の都合上、別の時間をお選びください。'); return; }
+    }
+    if(bookingState.visitType==='existing' && bookingState.patientId){
+      const same=bookings.find(b=>b.status==='confirmed'&&b.patientId===bookingState.patientId&&b.date===bookingState.date&&b.time===bookingState.time);
+      if(same){ alert('同じ日時に既にご予約が入っています。\n別の日時をお選びください。'); return; }
+      const today=getTodayStr();
+      const others=bookings.filter(b=>b.status==='confirmed'&&b.patientId===bookingState.patientId&&b.date>=today).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+      if(others.length){
+        const lines=others.map(b=>{ const tr=TREATMENTS[b.treatment]?.label||b.treatment||''; return `・${formatDate(b.date)} ${b.time}（${tr}）`; }).join('\n');
+        if(!confirm(`既に以下のご予約があります。\n\n${lines}\n\nこのまま追加で予約しますか？`)) return;
+      }
+    }
+    showConfirmBox(); setStep(5);
+  }
+}
+function prevStep(from) {
+  if(from===4){ bookingState.date=''; bookingState.time=''; document.getElementById('time-section').classList.add('hidden'); }
+  setStep(from-1);
+}
+
+// ===== FORM HELPERS =====
+function selectRadio(group,val) {
+  document.querySelectorAll(`#${group} .radio-item`).forEach(el=>el.classList.remove('selected'));
+  event.currentTarget.classList.add('selected'); event.currentTarget.querySelector('input').checked=true;
+  if(group==='visitType'){ document.getElementById('existing-fields').classList.toggle('hidden',val!=='existing'); document.getElementById('new-fields').classList.toggle('hidden',val!=='new'); }
+}
+function toggleCheck(el,id) { setTimeout(()=>{ el.classList.toggle('checked',document.getElementById(id).checked); },0); }
+function onTreatmentChange() {
+  const val=document.getElementById('treatmentType').value; bookingState.treatment=val;
+  const badge=document.getElementById('chair-badge');
+  if(val&&TREATMENTS[val]){ badge.classList.remove('hidden'); badge.innerHTML=`<span class="tag">担当: ${TREATMENTS[val].staff}</span>`; }
+  else badge.classList.add('hidden');
+}
+
+// ===== BOOKING CALENDAR =====
+function initBookingCal() { const n=new Date(); calYear=n.getFullYear(); calMonth=n.getMonth(); renderBookingCal(); }
+function changeCalMonth(dir) { calMonth+=dir; if(calMonth>11){calMonth=0;calYear++;} if(calMonth<0){calMonth=11;calYear--;} renderBookingCal(); document.getElementById('time-section').classList.add('hidden'); bookingState.date=''; bookingState.time=''; }
+function renderBookingCal() {
+  const months=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  document.getElementById('cal-title').textContent=`${calYear}年 ${months[calMonth]}`;
+  const fd=new Date(calYear,calMonth,1).getDay(), dim=new Date(calYear,calMonth+1,0).getDate();
+  const today=new Date(); today.setHours(0,0,0,0);
+  let html='<thead><tr>'; '日月火水木金土'.split('').forEach(d=>html+=`<th>${d}</th>`);
+  html+='</tr></thead><tbody><tr>';
+  for(let i=0;i<fd;i++) html+='<td></td>';
+  let col=fd;
+  for(let d=1;d<=dim;d++){
+    const date=new Date(calYear,calMonth,d), ds=toLocalDateStr(date);
+    const isToday=date.getTime()===today.getTime(), isPast=date<today;
+    const inWindow=isWithinBookingWindow(date);
+    const clinic=isClinicDay(date)&&!isPast&&inWindow, isSat=isSaturday(date);
+    let cls=clinic?'day-available':'day-closed'; if(ds===bookingState.date) cls+=' selected';
+    if(clinic) html+=`<td class="${cls}${isToday?' day-today':''}" onclick="selectBookingDate('${ds}')"><div class="day-num">${d}</div>${isSat?'<div style="font-size:0.65rem;color:#059669">午前</div>':''}</td>`;
+    else html+=`<td class="day-closed${isToday?' day-today':''}"><div class="day-num" style="opacity:0.35">${d}</div></td>`;
+    col++; if(col%7===0&&d<dim) html+='</tr><tr>';
+  }
+  while(col%7!==0){html+='<td></td>';col++;} html+='</tr></tbody>';
+  document.getElementById('booking-calendar').innerHTML=html;
+}
+function selectBookingDate(ds) {
+  bookingState.date=ds; bookingState.time=''; renderBookingCal(); renderTimeSlots(ds);
+  document.getElementById('time-section').classList.remove('hidden');
+  document.getElementById('selected-date-label').textContent=formatDate(ds);
+}
+function renderTimeSlots(ds) {
+  const times=getTimesForDate(ds), treatment=bookingState.treatment;
+  const am=times.filter(t=>AM_TIMES.includes(t)), pm=times.filter(t=>PM_TIMES.includes(t));
+  const filterBox=document.getElementById('parking-filter-box');
+  const showAll=!!document.getElementById('showAllTimesCheck')?.checked;
+  const applyParkingFilter = !!bookingState.useParking && !showAll;
+  if(filterBox) filterBox.classList.toggle('hidden', !bookingState.useParking);
+  function sh(t){
+    const full=isSlotFull(ds,t), drFull=treatment&&TREATMENTS[treatment]?.chair===1&&(isChairFull(ds,t,1)||isSlotBlocked(ds,t,1));
+    if(full||drFull) return '';
+    if(applyParkingFilter && (!isCarTimeAllowed(ds,t) || hasCarConflict(ds,t))) return '';
+    return `<div class="time-slot ${t===bookingState.time?'selected':''}" onclick="selectTime('${t}')">${t}</div>`;
+  }
+  let html=`<div class="time-group-label">☀️ 午前</div>`;
+  const amH=am.map(sh).join(''); html+=amH?`<div class="time-slots">${amH}</div>`:`<p class="time-none">予約可能な枠がありません</p>`;
+  if(pm.length>0){ const pmH=pm.map(sh).join(''); html+=`<div class="time-group-label">🌙 午後</div>`; html+=pmH?`<div class="time-slots">${pmH}</div>`:`<p class="time-none">予約可能な枠がありません</p>`; }
+  document.getElementById('time-slots-grid').innerHTML=html;
+}
+function onToggleShowAllTimes(){ if(bookingState.date) renderTimeSlots(bookingState.date); }
+function selectTime(t){ bookingState.time=t; renderTimeSlots(bookingState.date); }
+
+// ===== CONFIRM & COMPLETE =====
+function showConfirmBox() {
+  const t=TREATMENTS[bookingState.treatment];
+  bookingState.chair=assignChair(bookingState.date,bookingState.time,bookingState.treatment);
+  const rows=[
+    {label:'お名前',value:bookingState.name},
+    {label:bookingState.visitType==='existing'?'診察券番号':'区分',value:bookingState.visitType==='existing'?bookingState.patientId:'初診'},
+    {label:'診療内容',value:t.label},{label:'担当',value:t.staff},
+    {label:'診察日',value:formatDate(bookingState.date)},{label:'時間',value:bookingState.time},
+    {label:'メール通知',value:bookingState.email?bookingState.email+' （前日15:00送信）':'なし'},
+  ];
+  document.getElementById('confirm-box').innerHTML=rows.map(r=>`<div class="confirm-row"><span class="confirm-label">${r.label}</span><span class="confirm-value">${r.value}</span></div>`).join('');
+}
+function confirmBooking() {
+  const chair=bookingState.chair||assignChair(bookingState.date,bookingState.time,bookingState.treatment);
+  if(chair===null){ alert('選択した時間帯が満員になりました。別の日時をお選びください。'); setStep(4); return; }
+  const b={id:genBookingId(),patientId:bookingState.patientId,date:bookingState.date,time:bookingState.time,treatment:bookingState.treatment,chair,status:'confirmed',email:bookingState.email,name:bookingState.name};
+  bookings.push(b); saveData();
+  if(bookingState.visitType==='existing' && bookingState.patientId){ syncCarTag(bookingState.patientId, !!bookingState.useParking); }
+  const t=TREATMENTS[bookingState.treatment];
+  document.getElementById('complete-message').innerHTML=`<strong>${bookingState.name}</strong> 様のご予約を承りました。`;
+  document.getElementById('complete-box').innerHTML=[
+    {label:'予約番号',value:b.id},{label:'診察日',value:formatDate(bookingState.date)},
+    {label:'時間',value:bookingState.time},{label:'診療内容',value:t.label},{label:'担当',value:`${t.staff}（チェア${chair}）`},
+  ].map(r=>`<div class="confirm-row"><span class="confirm-label">${r.label}</span><span class="confirm-value">${r.value}</span></div>`).join('');
+  document.getElementById('step5-confirm').classList.add('hidden');
+  document.getElementById('step5-complete').classList.remove('hidden');
+  document.getElementById('step5-title').textContent='✅ 予約完了';
+  setupLineSignupBox();
+}
+
+// ===== LINE 事前通知 登録 =====
+function getLineSettingsForPatient(){
+  try { return Object.assign({ enabled:false, friendAddUrl:'' }, JSON.parse(localStorage.getItem('ogawa_line_settings')||'{}')); }
+  catch(_){ return { enabled:false, friendAddUrl:'' }; }
+}
+function getStoredPatientLineId(patientId){
+  if(!patientId) return '';
+  try {
+    const arr = JSON.parse(localStorage.getItem('ogawa_patients')||'[]');
+    const hit = arr.find(p=>p.id===patientId);
+    return hit && hit.lineUserId || '';
+  } catch(_){ return ''; }
+}
+function savePatientLineId(patientId, lineUserId){
+  if(!patientId) return false;
+  let arr;
+  try { arr = JSON.parse(localStorage.getItem('ogawa_patients')||'[]'); } catch(_){ arr = []; }
+  if(!Array.isArray(arr)||!arr.length){
+    arr = MOCK_PATIENTS.map(p=>({ id:p.id, lastName:p.lastName, firstName:p.firstName, birth:p.birth, phone:p.phone, tags:[], lineUserId:'' }));
+  }
+  const i = arr.findIndex(p=>p.id===patientId);
+  if(i>=0){ arr[i] = { ...arr[i], lineUserId }; }
+  else { arr.push({ id:patientId, lastName:bookingState.name||'', firstName:'', birth:bookingState.birth||'', phone:'', tags:[], lineUserId }); }
+  localStorage.setItem('ogawa_patients', JSON.stringify(arr));
+  return true;
+}
+function setupLineSignupBox(){
+  const cfg = getLineSettingsForPatient();
+  const box = document.getElementById('line-signup-box');
+  if(!cfg.enabled){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  const link = document.getElementById('line-friend-link');
+  if(cfg.friendAddUrl){ link.href = cfg.friendAddUrl; link.style.opacity='1'; link.style.pointerEvents='auto'; }
+  else { link.removeAttribute('href'); link.style.opacity='0.5'; link.style.pointerEvents='none'; link.title='友だち追加URLが未設定です'; }
+  const isNew = bookingState.visitType === 'new';
+  const already = !isNew && getStoredPatientLineId(bookingState.patientId);
+  const formEl = document.getElementById('line-signup-form');
+  const doneEl = document.getElementById('line-already-registered');
+  if (isNew){
+    formEl.classList.add('hidden');
+    doneEl.classList.remove('hidden');
+    doneEl.querySelector('.notice').innerHTML = 'ℹ️ 初診の方は、ご来院時に診察券番号の発行後、マイページから LINE 通知をご登録いただけます。';
+  } else {
+    doneEl.querySelector('.notice').innerHTML = '✅ LINE 事前通知の登録が完了しています。次回以降の予約も自動でリマインドが届きます。';
+    doneEl.classList.toggle('hidden', !already);
+    formEl.classList.toggle('hidden', !!already);
+  }
+  document.getElementById('line-user-id-input').value = '';
+}
+function registerLineUserId(){
+  const input = document.getElementById('line-user-id-input');
+  const v = input.value.trim();
+  if(!v){ alert('LINE ユーザーIDを入力してください。'); return; }
+  if(!/^U[0-9a-f]{20,}$/i.test(v)){
+    if(!confirm('入力されたIDは LINE ユーザーIDの形式（U で始まる英数字）と異なるようです。このまま登録しますか？')) return;
+  }
+  if(!bookingState.patientId){ alert('診察券番号が特定できないため登録できません。'); return; }
+  savePatientLineId(bookingState.patientId, v);
+  document.getElementById('line-signup-form').classList.add('hidden');
+  document.getElementById('line-already-registered').classList.remove('hidden');
+  alert('LINE 事前通知の登録が完了しました。\n次回の予約から、自動でリマインドが届きます。');
+}
+function resetBooking() {
+  bookingState={step:1,visitType:'',patientId:'',birth:'',email:'',name:'',treatment:'',date:'',time:'',chair:0,useParking:false};
+  const pc=document.getElementById('parkingCheck'); if(pc) pc.checked=false;
+  document.getElementById('policyCheck').checked=false;
+  document.getElementById('patientId').value=''; BP['patientBirth'].reset();
+  const eml=document.getElementById('emailInput'); if(eml) eml.value='';
+  document.getElementById('newLastName').value=''; document.getElementById('newFirstName').value='';
+  document.getElementById('newPhone').value=''; BP['newBirthNew'].reset();
+  document.getElementById('treatmentType').value=''; document.getElementById('chair-badge').classList.add('hidden');
+  document.getElementById('time-section').classList.add('hidden');
+  document.querySelectorAll('.radio-item').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('existing-fields').classList.add('hidden'); document.getElementById('new-fields').classList.add('hidden');
+  document.getElementById('step5-confirm').classList.remove('hidden'); document.getElementById('step5-complete').classList.add('hidden');
+  document.getElementById('step5-title').textContent='✅ 予約内容の確認';
+  const checked=document.querySelector('input[name="visitType"]:checked'); if(checked) checked.checked=false;
+  setStep(1);
+}
+
+// ===== MY PAGE =====
+function myPageLogin() {
+  const id=document.getElementById('mp-id').value.trim(), birth=BP['mp-birth'].getValue();
+  const p=MOCK_PATIENTS.find(p=>p.id===id&&p.birth===birth);
+  if(!p){ alert('診察券番号または生年月日が一致しません。\n（デモ：P00001 / 昭和35年5月15日）'); return; }
+  myPagePatient=p; document.getElementById('mypage-welcome').textContent=`${patientFullName(p)} 様のご予約一覧`;
+  renderMyPageReservations(p.id);
+  document.getElementById('mypage-login-form').classList.add('hidden');
+  document.getElementById('mypage-result').classList.remove('hidden');
+}
+function myPageLogout() {
+  myPagePatient=null;
+  document.getElementById('mypage-login-form').classList.remove('hidden');
+  document.getElementById('mypage-result').classList.add('hidden');
+  document.getElementById('mp-id').value=''; BP['mp-birth'].reset();
+}
+function renderMyPageReservations(pid) {
+  const myBs=bookings.filter(b=>b.patientId===pid).sort((a,b)=>a.date>b.date?1:-1);
+  if(!myBs.length){ document.getElementById('mypage-reservations').innerHTML='<div class="notice notice-info">予約はありません</div>'; return; }
+  const today=getTodayStr(); let html='';
+  myBs.forEach(b=>{
+    const t=TREATMENTS[b.treatment], isPast=b.date<today, canChange=isCancellable(b);
+    const deadlinePassed=b.status==='confirmed'&&!isPast&&!canChange;
+    html+=`<div class="reservation-item">
+      <div class="res-date">${formatDate(b.date)} ${b.time}</div>
+      <div class="res-detail"><span class="res-badge ${b.status==='confirmed'?'badge-confirmed':'badge-cancelled'}">${b.status==='confirmed'?'確認済':'キャンセル済'}</span>${t.label} ／ ${t.staff}</div>
+      ${canChange?`<div class="btn-group" style="margin-top:10px">
+        <button class="btn btn-secondary btn-sm" onclick="openChangeModal('${b.id}')">日時を変更</button>
+        <button class="btn btn-danger btn-sm" onclick="openCancelModal('${b.id}')">キャンセル</button>
+      </div>`:''}
+      ${deadlinePassed?`<div class="text-sm" style="margin-top:8px;color:var(--warning)">⚠️ 変更・キャンセル受付期限（予約${formatDeadline()}まで）を過ぎたため、本ページからの操作はできません。お電話でご連絡ください。</div>`:''}
+    </div>`;
+  });
+  document.getElementById('mypage-reservations').innerHTML=html;
+}
+function openCancelModal(id) {
+  cancelTargetId=id; const b=bookings.find(b=>b.id===id), t=TREATMENTS[b.treatment];
+  document.getElementById('cancel-res-info').innerHTML=`
+    <div class="confirm-row"><span class="confirm-label">予約番号</span><span class="confirm-value">${b.id}</span></div>
+    <div class="confirm-row"><span class="confirm-label">日時</span><span class="confirm-value">${formatDate(b.date)} ${b.time}</span></div>
+    <div class="confirm-row"><span class="confirm-label">診療内容</span><span class="confirm-value">${t.label}</span></div>`;
+  openModal('cancel-modal');
+}
+function cancelReservation() {
+  if(!cancelTargetId) return;
+  if(!confirm('この予約をキャンセルしてよろしいですか？')) return;
+  const b=bookings.find(b=>b.id===cancelTargetId); if(b) b.status='cancelled';
+  saveData(); closeModal('cancel-modal'); renderMyPageReservations(myPagePatient.id); alert('予約をキャンセルしました。');
+}
+
+// ===== CHANGE DATETIME =====
+function openChangeModal(id) {
+  changeTargetId=id; modalSelectedDate=''; modalSelectedTime='';
+  const b=bookings.find(b=>b.id===id), t=TREATMENTS[b.treatment];
+  document.getElementById('change-res-info').innerHTML=`
+    <div class="confirm-row"><span class="confirm-label">予約番号</span><span class="confirm-value">${b.id}</span></div>
+    <div class="confirm-row"><span class="confirm-label">現在の日時</span><span class="confirm-value">${formatDate(b.date)} ${b.time}</span></div>
+    <div class="confirm-row"><span class="confirm-label">診療内容</span><span class="confirm-value">${t.label}</span></div>`;
+  const now=new Date(); modalCalYear=now.getFullYear(); modalCalMonth=now.getMonth();
+  document.getElementById('modal-time-section').classList.add('hidden');
+  document.getElementById('modal-time-slots-grid').innerHTML='';
+  const chk=document.getElementById('changePolicyCheck'); chk.checked=false;
+  document.getElementById('change-policy-check-item').classList.remove('checked');
+  document.getElementById('change-policy-text').textContent=policyText;
+  renderModalCal(); openModal('change-modal');
+}
+function toggleChangeCheck(el) { setTimeout(()=>{ el.classList.toggle('checked',document.getElementById('changePolicyCheck').checked); },0); }
+function changeModalCalMonth(dir) { modalCalMonth+=dir; if(modalCalMonth>11){modalCalMonth=0;modalCalYear++;} if(modalCalMonth<0){modalCalMonth=11;modalCalYear--;} modalSelectedDate=''; modalSelectedTime=''; renderModalCal(); document.getElementById('modal-time-section').classList.add('hidden'); }
+function renderModalCal() {
+  const months=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  document.getElementById('modal-cal-title').textContent=`${modalCalYear}年 ${months[modalCalMonth]}`;
+  const fd=new Date(modalCalYear,modalCalMonth,1).getDay(), dim=new Date(modalCalYear,modalCalMonth+1,0).getDate();
+  const today=new Date(); today.setHours(0,0,0,0);
+  const b=bookings.find(b=>b.id===changeTargetId);
+  let html='<thead><tr>'; '日月火水木金土'.split('').forEach(d=>html+=`<th>${d}</th>`);
+  html+='</tr></thead><tbody><tr>';
+  for(let i=0;i<fd;i++) html+='<td></td>';
+  let col=fd;
+  for(let d=1;d<=dim;d++){
+    const date=new Date(modalCalYear,modalCalMonth,d), ds=toLocalDateStr(date);
+    const isToday=date.getTime()===today.getTime(), isPast=date<today;
+    const inWindow=isWithinBookingWindow(date);
+    const clinic=isClinicDay(date)&&!isPast&&inWindow, isCurrent=b&&ds===b.date, sel=ds===modalSelectedDate;
+    if(clinic) html+=`<td class="day-available${sel?' selected':''}${isToday?' day-today':''}" onclick="selectModalDate('${ds}')"><div class="day-num">${d}</div>${date.getDay()===6?'<div style="font-size:0.65rem;color:#059669">午前</div>':''}${isCurrent?'<div style="font-size:0.62rem;color:var(--blue-main)">現在</div>':''}</td>`;
+    else html+=`<td class="day-closed${isToday?' day-today':''}"><div class="day-num" style="opacity:0.35">${d}</div></td>`;
+    col++; if(col%7===0&&d<dim) html+='</tr><tr>';
+  }
+  while(col%7!==0){html+='<td></td>';col++;} html+='</tr></tbody>';
+  document.getElementById('modal-calendar').innerHTML=html;
+}
+function selectModalDate(ds) {
+  modalSelectedDate=ds; modalSelectedTime=''; renderModalCal(); renderModalTimeSlots(ds);
+  document.getElementById('modal-time-section').classList.remove('hidden');
+  document.getElementById('modal-selected-date-label').textContent=formatDate(ds);
+}
+function renderModalTimeSlots(ds) {
+  const b=bookings.find(b=>b.id===changeTargetId), times=getTimesForDate(ds);
+  const am=times.filter(t=>AM_TIMES.includes(t)), pm=times.filter(t=>PM_TIMES.includes(t));
+  function sh(t){ const others=bookings.filter(bk=>bk.id!==changeTargetId&&bk.date===ds&&bk.time===t&&bk.status==='confirmed'); const drNeeded=b&&TREATMENTS[b.treatment]?.chair===1, c1=others.some(bk=>bk.chair===1); if(others.length>=2||(drNeeded&&c1)) return ''; const isCur=b&&t===b.time&&ds===b.date, sel=t===modalSelectedTime; return `<div class="time-slot ${sel?'selected':''}" onclick="selectModalTime('${t}')">${t}${isCur?'<div class="slot-label">現在の予約</div>':''}</div>`; }
+  let html=`<div class="time-group-label">☀️ 午前</div>`;
+  const amH=am.map(sh).join(''); html+=amH?`<div class="time-slots">${amH}</div>`:`<p class="time-none">予約可能な枠がありません</p>`;
+  if(pm.length>0){ const pmH=pm.map(sh).join(''); html+=`<div class="time-group-label">🌙 午後</div>`; html+=pmH?`<div class="time-slots">${pmH}</div>`:`<p class="time-none">予約可能な枠がありません</p>`; }
+  document.getElementById('modal-time-slots-grid').innerHTML=html;
+}
+function selectModalTime(t){ modalSelectedTime=t; renderModalTimeSlots(modalSelectedDate); }
+function confirmChangeBooking() {
+  if(!document.getElementById('changePolicyCheck').checked){ alert('キャンセルポリシーへの同意が必要です。'); return; }
+  if(!modalSelectedDate||!modalSelectedTime){ alert('新しい日時を選択してください。'); return; }
+  const b=bookings.find(bk=>bk.id===changeTargetId); if(!b) return;
+  if(modalSelectedDate===b.date&&modalSelectedTime===b.time){ alert('現在と同じ日時です。'); return; }
+  const newChair=assignChairExcluding(modalSelectedDate,modalSelectedTime,b.treatment,changeTargetId);
+  if(newChair===null){ alert('選択した日時は満員です。'); return; }
+  if(!confirm(`${formatDate(modalSelectedDate)} ${modalSelectedTime} に変更してよろしいですか？`)) return;
+  b.date=modalSelectedDate; b.time=modalSelectedTime; b.chair=newChair;
+  saveData(); closeModal('change-modal'); renderMyPageReservations(myPagePatient.id); alert('予約日時を変更しました。');
+}
+
+// ===== MODAL =====
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+document.addEventListener('DOMContentLoaded',()=>{
+  loadData();
+  document.getElementById('policy-text').textContent=policyText;
+  BP['patientBirth']=new BirthPicker('patientBirth');
+  BP['newBirthNew']=new BirthPicker('newBirthNew');
+  BP['mp-birth']=new BirthPicker('mp-birth');
+  calYear=new Date().getFullYear(); calMonth=new Date().getMonth();
+});
+</script>
+</body>
+</html>
